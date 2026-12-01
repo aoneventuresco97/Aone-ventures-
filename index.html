@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="A One Ventures Co" />
+  <title>A One Ventures Co | شركة إيه ون فنتشرز - POS Billing</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #16a34a;
+      --accent-dark: #15803d;
+      --danger: #dc2626;
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 16px rgba(15, 76, 129, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+
+    /* PIN Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--primary-dark), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .lock-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 390px;
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .lock-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .lock-card h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--primary-dark);
+    }
+
+    .lock-ar {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+      direction: rtl;
+    }
+
+    .lock-card p {
+      margin: 0 0 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pin-input {
+      width: 100%;
+      font-size: 24px;
+      letter-spacing: 12px;
+      text-align: center;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .pin-input:focus {
+      border-color: var(--primary);
+    }
+
+    .pin-error {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .brand-ar {
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0.95;
+      margin-top: 2px;
+      direction: rtl;
+      text-align: left;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px 0;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Category Pills */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Search & Inputs */
+    .search-input,
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus,
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Product Grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .items-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .item-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fafcff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .item-card:active {
+      transform: scale(0.98);
+      border-color: var(--primary);
+    }
+
+    .item-cat {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #e0f2fe;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .item-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-whatsapp {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      width: auto;
+    }
+
+    /* Cart Rows */
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px solid var(--border);
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    /* Floating Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+      z-index: 90;
+    }
+
+    .list-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafcff;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 10px;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock Screen -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-badge">BATHA, RIYADH • POS ACCESS</div>
+      <h2>A One Ventures Co</h2>
+      <div class="lock-ar">شركة إيه ون فنتشرز</div>
+      <p>A ONE ELECTRONICS • Nesto Hyper Building</p>
+      <input type="password" id="pinInput" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••" />
+      <div class="pin-error" id="pinError"></div>
+      <button class="btn btn-primary" onclick="unlockApp()">Unlock System</button>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div class="brand-title">A One Ventures Co — A ONE ELECTRONICS</div>
+        <div class="brand-ar">شركة إيه ون فنتشرز</div>
+        <div class="brand-sub">Nesto Hyper Building, Batha, Riyadh</div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="switchTab('pos')">Bill (<span id="topCartCount">0</span>)</button>
+        <button class="icon-btn" onclick="lockApp()">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" id="tab-shop" onclick="switchTab('shop')">Items</button>
+    <button class="tab-btn" id="tab-pos" onclick="switchTab('pos')">Bill & WA</button>
+    <button class="tab-btn" id="tab-manage" onclick="switchTab('manage')">Add Item</button>
+    <button class="tab-btn" id="tab-customers" onclick="switchTab('customers')">Customers</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- 1. ITEMS / CATALOG SECTION -->
+    <section id="sec-shop" class="section active">
+      <div class="card">
+        <div class="form-group">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search electronics or household items..." oninput="renderItems()" />
+        </div>
+        <div class="cat-bar" id="categoryBar"></div>
+        <div class="items-grid" id="itemsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 2. BILL & WHATSAPP SECTION -->
+    <section id="sec-pos" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>Current Bill Items</span>
+          <button class="btn btn-danger btn-sm" onclick="clearCart()">Clear</button>
+        </div>
+        <div id="cartList"></div>
+
+        <div class="form-group" style="margin-top: 12px;">
+          <label>Discount (SAR)</label>
+          <input type="number" id="discountInput" class="form-input" value="0" min="0" step="0.5" oninput="renderCart()" />
+        </div>
+
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <strong id="subTotalText">0.00 SAR</strong>
+        </div>
+        <div class="summary-line">
+          <span>Discount</span>
+          <strong id="discountText">0.00 SAR</strong>
+        </div>
+        <div class="summary-total">
+          <span>Total Payable</span>
+          <span id="grandTotalText">0.00 SAR</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Customer & Bilingual WhatsApp Bill</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Customer Name</label>
+            <input type="text" id="custName" class="form-input" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label>WhatsApp Number (KSA)</label>
+            <input type="tel" id="custPhone" class="form-input" placeholder="05XXXXXXXX or 9665XXXXXXXX" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="payMethod" class="form-select">
+            <option value="Cash / نقدي">Cash / نقدي</option>
+            <option value="Mada / مدى">Mada / مدى</option>
+            <option value="Transfer / تحويل">Transfer / تحويل</option>
+          </select>
+        </div>
+
+        <button class="btn btn-whatsapp" onclick="saveAndSendWhatsApp()">
+          Save & Send Bill on WhatsApp (EN / AR)
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. ADD CUSTOM ITEMS & CATEGORIES -->
+    <section id="sec-manage" class="section">
+      <div class="card">
+        <div class="card-title">Add New Item</div>
+        <div class="form-group">
+          <label>Item Name</label>
+          <input type="text" id="newItemName" class="form-input" placeholder="e.g. Electric Kettle / غلاية كهربائية" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Price (SAR)</label>
+            <input type="number" id="newItemPrice" class="form-input" placeholder="45" min="0" step="0.5" />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="newItemCat" class="form-select"></select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addNewItem()">Save Item</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add New Category</div>
+        <div class="form-grid" style="grid-template-columns: 2fr 1fr;">
+          <input type="text" id="newCatName" class="form-input" placeholder="e.g. Kitchen Appliances" />
+          <button class="btn btn-primary" onclick="addNewCategory()">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Manage Existing Items</div>
+        <div id="manageItemsList"></div>
+      </div>
+    </section>
+
+    <!-- 4. CUSTOMERS & SALES HISTORY -->
+    <section id="sec-customers" class="section">
+      <div class="card">
+        <div class="card-title">Saved Customers</div>
+        <div id="customersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Bills</div>
+        <div id="billsList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div class="bottom-bar" id="bottomBar">
+    <div>
+      <div style="font-size: 11.5px; color: var(--muted);">Current Bill (<span id="barCount">0</span> items)</div>
+      <div style="font-size: 16px; font-weight: 900; color: var(--primary-dark);" id="barTotal">0.00 SAR</div>
+    </div>
+    <button class="btn btn-primary" style="width: auto; padding: 10px 18px;" onclick="switchTab('pos')">
+      Open Bill →
+    </button>
+  </div>
+
+  <script>
+    const ACCESS_PIN = "9754";
+
+    const DEFAULT_CATEGORIES = ["All", "Electronics", "Household", "Mobile & Accessories", "Lighting & Cables"];
+
+    const DEFAULT_ITEMS = [
+      { id: 1, name: "LED Bulb 15W", price: 10, category: "Lighting & Cables" },
+      { id: 2, name: "Extension Socket 4-Way", price: 25, category: "Lighting & Cables" },
+      { id: 3, name: "Fast USB Charger 25W", price: 35, category: "Mobile & Accessories" },
+      { id: 4, name: "HDMI / Type-C Cable", price: 15, category: "Mobile & Accessories" },
+      { id: 5, name: "Electric Kettle", price: 55, category: "Household" },
+      { id: 6, name: "Hand Blender / Mixer", price: 75, category: "Household" },
+      { id: 7, name: "Table / Desk Fan", price: 85, category: "Electronics" },
+      { id: 8, name: "Steam Iron", price: 65, category: "Electronics" }
+    ];
+
+    let state = {
+      categories: [...DEFAULT_CATEGORIES],
+      items: [...DEFAULT_ITEMS],
+      cart: [],
+      customers: [],
+      bills: [],
+      selectedCategory: "All"
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("aone_ventures_pos_state_v2");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = {
+            categories: parsed.categories?.length ? parsed.categories : [...DEFAULT_CATEGORIES],
+            items: parsed.items?.length ? parsed.items : [...DEFAULT_ITEMS],
+            cart: parsed.cart || [],
+            customers: parsed.customers || [],
+            bills: parsed.bills || [],
+            selectedCategory: parsed.selectedCategory || "All"
+          };
+        }
+      } catch (e) {
+        console.error("Load error:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("aone_ventures_pos_state_v2", JSON.stringify(state));
+      } catch (e) {
+        console.error("Save error:", e);
+      }
+    }
+
+    function unlockApp() {
+      const entered = document.getElementById("pinInput").value.trim();
+      const errEl = document.getElementById("pinError");
+      if (entered === ACCESS_PIN) {
+        sessionStorage.setItem("aone_ventures_unlocked", "1");
+        document.getElementById("lockScreen").style.display = "none";
+        errEl.textContent = "";
+        renderAll();
+      } else {
+        errEl.textContent = "Incorrect PIN. Please try again.";
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem("aone_ventures_unlocked");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+
+      document.getElementById("tab-" + tabName).classList.add("active");
+      document.getElementById("sec-" + tabName).classList.add("active");
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      const select = document.getElementById("newItemCat");
+
+      bar.innerHTML = state.categories.map(cat => `
+        <button class="cat-pill ${state.selectedCategory === cat ? "active" : ""}" onclick="selectCategory('${escapeHtml(cat)}')">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      const itemCats = state.categories.filter(c => c !== "All");
+      select.innerHTML = itemCats.map(cat => `
+        <option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      saveState();
+      renderCategories();
+      renderItems();
+    }
+
+    function renderItems() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const grid = document.getElementById("itemsGrid");
+
+      const filtered = state.items.filter(item => {
+        const matchCat = state.selectedCategory === "All" || item.category === state.selectedCategory;
+        const matchText = !q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-msg" style="grid-column: 1 / -1;">No items found. Add items in the "Add Item" tab.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="item-card" onclick="addToCart(${item.id})">
+          <span class="item-cat">${escapeHtml(item.category)}</span>
+          <div class="item-name">${escapeHtml(item.name)}</div>
+          <div class="item-price">${Number(item.price).toFixed(2)} SAR</div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(itemId) {
+      const prod = state.items.find(i => i.id === itemId);
+      if (!prod) return;
+
+      const existing = state.cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
+      }
+      saveState();
+      updateCartBadges();
+    }
+
+    function changeQty(itemId, delta) {
+      const idx = state.cart.findIndex(c => c.id === itemId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      saveState();
+      renderCart();
+      updateCartBadges();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      document.getElementById("discountInput").value = 0;
+      saveState();
+      renderCart();
+      updateCartBadges();
+    }
+
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const rawDiscount = parseFloat(document.getElementById("discountInput")?.value || "0") || 0;
+      const discount = Math.min(Math.max(rawDiscount, 0), subtotal);
+      const total = Math.max(subtotal - discount, 0);
+      const count = state.cart.reduce((sum, c) => sum + c.qty, 0);
+      return { subtotal, discount, total, count };
+    }
+
+    function updateCartBadges() {
+      const { total, count } = getCartTotals();
+      document.getElementById("topCartCount").textContent = count;
+      document.getElementById("barCount").textContent = count;
+      document.getElementById("barTotal").textContent = total.toFixed(2) + " SAR";
+    }
+
+    function renderCart() {
+      const list = document.getElementById("cartList");
+      if (!state.cart.length) {
+        list.innerHTML = `<div class="empty-msg">Bill is empty. Tap any item from "Items" tab to add.</div>`;
+      } else {
+        list.innerHTML = state.cart.map(c => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight: 700; font-size: 14px;">${escapeHtml(c.name)}</div>
+              <div style="font-size: 12px; color: var(--muted);">${c.price.toFixed(2)} SAR each</div>
+            </div>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="changeQty(${c.id}, -1)">-</button>
+              <strong style="min-width: 20px; text-align: center;">${c.qty}</strong>
+              <button class="qty-btn" onclick="changeQty(${c.id}, 1)">+</button>
+            </div>
+            <div style="font-weight: 800; min-width: 72px; text-align: right;">
+              ${(c.price * c.qty).toFixed(2)} SAR
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const { subtotal, discount, total } = getCartTotals();
+      document.getElementById("subTotalText").textContent = subtotal.toFixed(2) + " SAR";
+      document.getElementById("discountText").textContent = discount.toFixed(2) + " SAR";
+      document.getElementById("grandTotalText").textContent = total.toFixed(2) + " SAR";
+      updateCartBadges();
+    }
+
+    function normalizeKsaPhone(raw) {
+      let digits = (raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00966")) digits = digits.slice(2);
+      if (digits.startsWith("05") && digits.length === 10) {
+        digits = "966" + digits.slice(1);
+      } else if (digits.startsWith("5") && digits.length === 9) {
+        digits = "966" + digits;
+      }
+      return digits;
+    }
+
+    function saveAndSendWhatsApp() {
+      if (!state.cart.length) {
+        alert("Please add at least one item to the bill first.");
+        return;
+      }
+
+      const custName = (document.getElementById("custName").value || "").trim() || "Valued Customer";
+      const rawPhone = (document.getElementById("custPhone").value || "").trim();
+      const phone = normalizeKsaPhone(rawPhone);
+      const payMethod = document.getElementById("payMethod").value;
+      const { subtotal, discount, total } = getCartTotals();
+      const invoiceNo = "INV-" + String(Date.now()).slice(-6);
+      const dateStr = new Date().toLocaleString("en-GB", { timeZone: "Asia/Riyadh" });
+
+      const billRecord = {
+        invoiceNo,
+        dateStr,
+        custName,
+        phone: phone || rawPhone || "N/A",
+        payMethod,
+        subtotal,
+        discount,
+        total,
+        items: state.cart.map(c => ({ ...c }))
+      };
+
+      state.bills.unshift(billRecord);
+
+      if (phone || custName !== "Valued Customer") {
+        const existingCust = state.customers.find(
+          c => (phone && c.phone === phone) || c.name.toLowerCase() === custName.toLowerCase()
+        );
+        if (existingCust) {
+          existingCust.totalSpent = Number(existingCust.totalSpent || 0) + total;
+          existingCust.visits = Number(existingCust.visits || 0) + 1;
+          existingCust.lastVisit = dateStr;
+          if (phone) existingCust.phone = phone;
+        } else {
+          state.customers.unshift({
+            name: custName,
+            phone: phone || "N/A",
+            totalSpent: total,
+            visits: 1,
+            lastVisit: dateStr
+          });
+        }
+      }
+
+      const itemsLinesEn = state.cart
+        .map(c => `- ${c.name} x${c.qty} = ${(c.price * c.qty).toFixed(2)} SAR`)
+        .join("\n");
+
+      const itemsLinesAr = state.cart
+        .map(c => `- ${c.name} ×${c.qty} = ${(c.price * c.qty).toFixed(2)} ر.س`)
+        .join("\n");
+
+      const message =
+`*A One Ventures Co | شركة إيه ون فنتشرز*
+A ONE ELECTRONICS • Nesto Hyper Building, Batha, Riyadh
+الرياض - البطحاء - مبنى نستو هايبر
+--------------------------------
+*Invoice / فاتورة:* ${invoiceNo}
+*Date / التاريخ:* ${dateStr}
+*Customer / العميل:* ${custName}
+*Payment / الدفع:* ${payMethod}
+--------------------------------
+*Items / الأصناف:*
+${itemsLinesEn}
+${itemsLinesAr}
+--------------------------------
+Subtotal / المجموع الفرعي: ${subtotal.toFixed(2)} SAR
+Discount / الخصم: ${discount.toFixed(2)} SAR
+*TOTAL / الإجمالي: ${total.toFixed(2)} SAR (ر.س)*
+
+Thank you for shopping with us!
+شكراً لتسوقكم معنا!`;
+
+      saveState();
+      clearCart();
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      renderCustomersAndBills();
+
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+        : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+      window.open(waUrl, "_blank");
+    }
+
+    function addNewItem() {
+      const name = (document.getElementById("newItemName").value || "").trim();
+      const price = parseFloat(document.getElementById("newItemPrice").value || "0");
+      const category = document.getElementById("newItemCat").value || "Electronics";
+
+      if (!name || isNaN(price) || price <= 0) {
+        alert("Please enter a valid item name and price.");
+        return;
+      }
+
+      state.items.unshift({
+        id: Date.now(),
+        name,
+        price,
+        category
+      });
+
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemPrice").value = "";
+      saveState();
+      renderItems();
+      renderManageItems();
+      alert("Item added successfully.");
+    }
+
+    function addNewCategory() {
+      const cat = (document.getElementById("newCatName").value || "").trim();
+      if (!cat) return;
+      if (!state.categories.includes(cat)) {
+        state.categories.push(cat);
+        saveState();
+        renderCategories();
+      }
+      document.getElementById("newCatName").value = "";
+    }
+
+    function deleteItem(itemId) {
+      state.items = state.items.filter(i => i.id !== itemId);
+      saveState();
+      renderItems();
+      renderManageItems();
+    }
+
+    function renderManageItems() {
+      const el = document.getElementById("manageItemsList");
+      if (!state.items.length) {
+        el.innerHTML = `<div class="empty-msg">No items saved.</div>`;
+        return;
+      }
+      el.innerHTML = state.items.map(item => `
+        <div class="list-row">
+          <div class="row-top">
+            <span>${escapeHtml(item.name)} — ${Number(item.price).toFixed(2)} SAR</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">Delete</button>
+          </div>
+          <div class="row-sub">${escapeHtml(item.category)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderCustomersAndBills() {
+      const custEl = document.getElementById("customersList");
+      const billsEl = document.getElementById("billsList");
+
+      if (!state.customers.length) {
+        custEl.innerHTML = `<div class="empty-msg">No customer records yet.</div>`;
+      } else {
+        custEl.innerHTML = state.customers.map(c => `
+          <div class="list-row">
+            <div class="row-top">
+              <span>${escapeHtml(c.name)}</span>
+              <span>${Number(c.totalSpent).toFixed(2)} SAR</span>
+            </div>
+            <div class="row-sub">Phone: ${escapeHtml(c.phone)} • Bills: ${c.visits} • Last: ${escapeHtml(c.lastVisit)}</div>
+          </div>
+        `).join("");
+      }
+
+      if (!state.bills.length) {
+        billsEl.innerHTML = `<div class="empty-msg">No bills generated yet.</div>`;
+      } else {
+        billsEl.innerHTML = state.bills.slice(0, 25).map(b => `
+          <div class="list-row">
+            <div class="row-top">
+              <span>${escapeHtml(b.invoiceNo)} • ${escapeHtml(b.custName)}</span>
+              <span>${Number(b.total).toFixed(2)} SAR</span>
+            </div>
+            <div class="row-sub">${escapeHtml(b.dateStr)} • ${escapeHtml(b.payMethod)}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderItems();
+      renderCart();
+      renderManageItems();
+      renderCustomersAndBills();
+      updateCartBadges();
+    }
+
+    document.getElementById("pinInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") unlockApp();
+    });
+
+    loadState();
+    if (sessionStorage.getItem("aone_ventures_unlocked") === "1") {
+      document.getElementById("lockScreen").style.display = "none";
+      renderAll();
+    }
+  </script>
+</body>
+</html>
